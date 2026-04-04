@@ -67,7 +67,7 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 ### 1. Clone and install
 
 ```bash
-git clone <repo-url> bcp_developer_agent
+git clone git@github.com:databricks-field-eng/bcp-developer-agent.git bcp_developer_agent
 cd bcp_developer_agent
 
 # Full setup (installs skills, creates venv, installs deps)
@@ -90,6 +90,12 @@ python scripts/generate-app-requirements.py
 ```
 
 ### 2. Configure `.claude/settings.json`
+
+Copy the template and fill in your credentials:
+
+```bash
+cp .claude/settings.json.template .claude/settings.json
+```
 
 Update with your Databricks AI Gateway credentials:
 

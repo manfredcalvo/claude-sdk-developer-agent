@@ -1,0 +1,20 @@
+command:
+  - "streamlit"
+  - "run"
+  - "app/app.py"
+
+env:
+  - name: PGHOST
+    value: "ep-fancy-breeze-d2dknu28.database.us-east-1.cloud.databricks.com"
+  - name: PGDATABASE
+    value: "databricks_postgres"
+  - name: PGPORT
+    value: "5432"
+  - name: PGUSER
+    value: "b653cdb8-38a0-4477-884f-9793c2285cf3"
+  - name: PGSSLMODE
+    value: require
+  - name: LAKEBASE_ENDPOINT_NAME
+    value: "projects/bcp-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
+  - name: AGENT_JOB_ID
+    value: "173374757447305"

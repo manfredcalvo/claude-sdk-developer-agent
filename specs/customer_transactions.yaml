@@ -1,0 +1,56 @@
+pipeline_name: customer_transactions
+catalog: workshop_andrea
+schema: yape
+
+sources:
+  - name: customers
+    type: delta_table
+    path: workshop_andrea.yape.customers
+
+  - name: transactions
+    type: delta_table
+    path: workshop_andrea.yape.transactions
+
+transformations:
+  - name: filter_null_ids
+    type: filter_nulls
+    columns: [customer_id]
+
+  - name: join_customers_transactions
+    type: join
+    right_source: customers
+    on: [customer_id]
+    join_type: inner
+
+  - name: aggregate_by_customer
+    type: aggregate
+    group_by: [customer_id]
+    agg:
+      customer_id: "count"
+      amount: "sum"
+
+  - name: rename_agg_columns
+    type: rename_columns
+    mapping:
+      customer_id_count: transaction_count
+      amount_sum: total_amount
+
+targets:
+  - name: customer_transactions
+    type: delta_table
+    path: workshop_andrea.yape.customer_transactions
+    mode: overwrite
+
+data_quality:
+  - table: customer_transactions
+    checks:
+      - type: not_null
+        columns: [customer_id, transaction_count, total_amount]
+      - type: unique
+        columns: [customer_id]
+      - type: range
+        columns: [transaction_count]
+        min: 1
+      - type: range
+        columns: [total_amount]
+        min: 0

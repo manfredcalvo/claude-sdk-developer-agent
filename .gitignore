@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Output (generated pipelines)
+output/
+
+# Databricks
+.databricks/
+
+# OS
+.DS_Store
+
+# Secrets (never commit)
+.env
+
+# Claude Code runtime files and secrets
+.claude/mlflow/
+.claude/memory/
+.claude/settings.json
+
+# Downloaded skills (recreated by scripts/setup-skills.sh)
+# Keep only the custom etl-developer skill
+.claude/skills/databricks-*/
+.claude/skills/references/
+.claude/skills/scripts/
+.claude/skills/SKILL.md

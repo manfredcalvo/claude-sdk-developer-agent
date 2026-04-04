@@ -1,0 +1,43 @@
+pipeline_name: merchant_category
+catalog: workshop_andrea
+schema: yape
+
+sources:
+  - name: merchants
+    type: delta_table
+    path: workshop_andrea.yape.merchants
+
+transformations:
+  - name: filter_null_categories
+    type: filter_nulls
+    columns: [category, merchant_id]
+
+  - name: aggregate_by_category
+    type: aggregate
+    group_by: [category]
+    agg:
+      merchant_id: "count"
+      merchant_name: "collect_list"
+
+  - name: rename_agg_columns
+    type: rename_columns
+    mapping:
+      merchant_id_count: merchant_count
+      merchant_name_collect_list: merchants_list
+
+targets:
+  - name: merchant_category
+    type: delta_table
+    path: workshop_andrea.yape.merchant_category
+    mode: overwrite
+
+data_quality:
+  - table: merchant_category
+    checks:
+      - type: not_null
+        columns: [category, merchant_count, merchants_list]
+      - type: unique
+        columns: [category]
+      - type: range
+        columns: [merchant_count]
+        min: 1

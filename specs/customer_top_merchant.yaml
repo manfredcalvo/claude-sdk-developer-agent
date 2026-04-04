@@ -1,0 +1,46 @@
+pipeline_name: customer_top_merchant
+catalog: workshop_andrea
+schema: yape
+
+sources:
+  - name: transactions
+    type: delta_table
+    path: workshop_andrea.yape.transactions
+
+transformations:
+  - name: filter_null_ids
+    type: filter_nulls
+    columns: [customer_id, merchant_id, amount]
+
+  - name: aggregate_spend_per_merchant
+    type: aggregate
+    group_by: [customer_id, merchant_id]
+    agg:
+      amount: "sum"
+
+  - name: rename_total
+    type: rename_columns
+    mapping:
+      amount_sum: total_spent
+
+  - name: top_merchant_per_customer
+    type: deduplicate
+    columns: [customer_id]
+    order_by: total_spent
+
+targets:
+  - name: customer_top_merchant
+    type: delta_table
+    path: workshop_andrea.yape.customer_top_merchant
+    mode: overwrite
+
+data_quality:
+  - table: customer_top_merchant
+    checks:
+      - type: not_null
+        columns: [customer_id, merchant_id, total_spent]
+      - type: unique
+        columns: [customer_id]
+      - type: range
+        columns: [total_spent]
+        min: 0

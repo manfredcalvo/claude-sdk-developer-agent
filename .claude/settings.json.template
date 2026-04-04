@@ -1,0 +1,25 @@
+{
+    "env": {
+        "ANTHROPIC_MODEL": "databricks-claude-sonnet-4-6",
+        "ANTHROPIC_BASE_URL": "https://<workspace-id>.ai-gateway.cloud.databricks.com/anthropic",
+        "ANTHROPIC_AUTH_TOKEN": "<your-databricks-pat>",
+        "ANTHROPIC_CUSTOM_HEADERS": "x-databricks-use-coding-agent-mode: true",
+        "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "databricks-claude-opus-4-6",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "databricks-claude-sonnet-4-6",
+        "CLAUDE_CODE_SUBAGENT_MODEL": "databricks-claude-sonnet-4-6"
+    },
+    "permissions": {
+        "allow": [
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep",
+            "Bash(mkdir *)",
+            "Bash(ls *)",
+            "Bash(cat *)",
+            "Bash(python *)"
+        ]
+    }
+}

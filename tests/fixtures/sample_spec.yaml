@@ -1,0 +1,25 @@
+pipeline_name: test_pipeline
+catalog: test_catalog
+schema: test_schema
+
+sources:
+  - name: raw_events
+    type: delta_table
+    path: test_catalog.bronze.raw_events
+
+transformations:
+  - name: drop_nulls
+    type: filter_nulls
+    columns: [event_id, user_id]
+
+targets:
+  - name: clean_events
+    type: delta_table
+    path: test_catalog.silver.clean_events
+    mode: append
+
+data_quality:
+  - table: clean_events
+    checks:
+      - type: not_null
+        columns: [event_id, user_id]

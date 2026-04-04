@@ -1,0 +1,85 @@
+bundle:
+  name: bcp-developer-agent
+
+variables:
+  resource_name_suffix:
+    description: "Suffix for resource names to avoid collisions"
+  secret_scope:
+    description: "Databricks secret scope for auth tokens"
+    default: "bcp-agent"
+  secret_key:
+    description: "Key within the secret scope for Databricks token"
+    default: "databricks-token"
+  pg_host:
+    description: "Lakebase PostgreSQL host"
+    default: "ep-fancy-breeze-d2dknu28.database.us-east-1.cloud.databricks.com"
+  pg_user:
+    description: "Lakebase PostgreSQL user (SP client ID)"
+    default: "b653cdb8-38a0-4477-884f-9793c2285cf3"
+  lakebase_endpoint:
+    description: "Lakebase endpoint name"
+    default: "projects/bcp-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
+  volume_path:
+    description: "Volume path for agent output"
+    default: "/Volumes/workshop_andrea/yape/bcp-agent"
+
+resources:
+  experiments:
+    agent_experiment:
+      name: /Users/${workspace.current_user.userName}/bcp-agent-developer-exp
+
+  postgres_projects:
+    agent_lakebase:
+      project_id: 'bcp-agent-db-${var.resource_name_suffix}'
+      display_name: 'BCP Agent DB'
+      pg_version: 17
+
+  apps:
+    bcp_agent_app:
+      name: bcp-etl-agent
+      description: "BCP Developer Agent - ETL Pipeline Generator"
+      source_code_path: ./src
+      resources:
+        - name: agent-job
+          description: "ETL agent runner job"
+          job:
+            id: ${resources.jobs.etl_agent_job.id}
+            permission: CAN_MANAGE_RUN
+        - name: experiment
+          description: "MLflow experiment for agent traces"
+          experiment:
+            experiment_id: ${resources.experiments.agent_experiment.id}
+            permission: CAN_EDIT
+
+  jobs:
+    etl_agent_job:
+      name: "[${bundle.target}] bcp-etl-agent-runner"
+      tasks:
+        - task_key: "run_agent"
+          notebook_task:
+            notebook_path: ./notebooks/run_etl_agent.py
+            source: WORKSPACE
+            base_parameters:
+              job_id: "{{job.parameters.job_id}}"
+              secret_scope: ${var.secret_scope}
+              secret_key: ${var.secret_key}
+              lakebase_endpoint: ${var.lakebase_endpoint}
+              pg_host: ${var.pg_host}
+              pg_user: ${var.pg_user}
+              volume_path: ${var.volume_path}
+              mlflow_experiment_id: ${resources.experiments.agent_experiment.id}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+      parameters:
+        - name: job_id
+          default: ""
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      resource_name_suffix: dev-${workspace.current_user.domain_friendly_name}

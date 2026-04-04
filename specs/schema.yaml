@@ -1,0 +1,29 @@
+# ETL Spec Schema Reference
+# See .claude/skills/etl-developer/SKILL.md for full documentation
+
+pipeline_name: string        # Required. Used as output directory name.
+catalog: string              # Required. Unity Catalog catalog name.
+schema: string               # Required. Unity Catalog schema name.
+schedule: cron_expression    # Optional. Cron schedule for the job.
+
+sources:                     # Required. At least one source.
+  - name: string
+    type: delta_table | csv | json | parquet
+    path: string             # Full table path or file URI.
+    filter: string           # Optional SQL WHERE clause.
+
+transformations:             # Required. Ordered list of transformations.
+  - name: string
+    type: filter_nulls | join | aggregate | deduplicate | rename_columns | add_columns | cast_types
+
+targets:                     # Required. At least one target.
+  - name: string
+    type: delta_table
+    path: string
+    mode: append | overwrite | merge
+    merge_keys: [string]     # Required if mode is merge.
+
+data_quality:                # Optional.
+  - table: string
+    checks:
+      - type: not_null | unique | range | custom

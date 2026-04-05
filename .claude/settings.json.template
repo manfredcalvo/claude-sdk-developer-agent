@@ -21,5 +21,11 @@
             "Bash(cat *)",
             "Bash(python *)"
         ]
+    },
+    "mcpServers": {
+        "github": {
+            "type": "url",
+            "url": "https://api.githubcopilot.com/mcp/"
+        }
     }
 }

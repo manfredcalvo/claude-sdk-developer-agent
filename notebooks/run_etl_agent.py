@@ -151,8 +151,8 @@ if not os.path.exists(project_output):
 
 print(f"Project dir (skills): {project_dir}")
 print(f"Output: {output_dir}")
-if run_url:
-    print(f"Run URL: {run_url}")
+if run_id:
+    print(f"Run ID: {run_id}")
 
 try:
     loop = asyncio.get_event_loop()

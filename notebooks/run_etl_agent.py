@@ -16,8 +16,6 @@ dbutils.widgets.text("pg_host", "", "Lakebase PGHOST")
 dbutils.widgets.text("pg_user", "", "Lakebase PGUSER")
 dbutils.widgets.text("volume_path", "/Volumes/workshop_andrea/yape/bcp-agent", "Volume Path for output")
 dbutils.widgets.text("mlflow_experiment_id", "", "MLflow Experiment ID")
-dbutils.widgets.text("github_repo", "databricks-field-eng/bcp-developer-agent", "GitHub Repo")
-dbutils.widgets.text("github_secret_key", "github-token", "GitHub Token Secret Key")
 
 # COMMAND ----------
 
@@ -60,7 +58,6 @@ if explicit_src not in sys.path:
 
 from databricks.sdk import WorkspaceClient
 from utils.db import get_connection, update_job_status
-from utils.github import create_github_pr
 from utils.spec_helpers import parse_spec_yaml
 from bcp_developer_agent.agent import run_agent
 
@@ -163,27 +160,19 @@ except RuntimeError:
 try:
     result = loop.run_until_complete(run_agent(spec, project_dir, output_name=output_folder_name))
 
-    # Push to GitHub and open PR
-    github_repo = dbutils.widgets.get("github_repo")
-    github_token = dbutils.secrets.get(scope=secret_scope, key=dbutils.widgets.get("github_secret_key"))
-    pr_url = create_github_pr(
-        pipeline_name=pipeline_name,
-        output_dir=output_dir,
-        job_id=job_id,
-        agent_result=result,
-        repo=github_repo,
-        github_token=github_token,
-    )
+    # Build the volume URL for the workspace UI
+    workspace_url = w.config.host.rstrip("/")
+    output_url = f"{workspace_url}/explore/data/volumes/{output_dir.replace('/Volumes/', '').replace('/', '/')}"
 
     update_job_status(
         job_id, "completed",
         cost_usd=result.get("cost_usd"),
         num_turns=result.get("num_turns"),
-        output_path=output_dir,
-        pr_url=pr_url,
+        output_url=output_url,
         workspace_client=w,
     )
     print(f"Job {job_id} completed. Cost: ${result.get('cost_usd', 'N/A')}")
+    print(f"Output: {output_url}")
 
 except Exception:
     error = traceback.format_exc()

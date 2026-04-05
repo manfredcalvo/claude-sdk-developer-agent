@@ -109,9 +109,7 @@ elif page == "Job Status":
                     col_b.metric("Turns", job.get("num_turns", "N/A"))
                 if job.get("run_url"):
                     st.write(f"**Job Run:** [{job['run_url']}]({job['run_url']})")
-                if job.get("output_path"):
-                    st.write(f"**Output:** `{job['output_path']}`")
-                if job.get("pr_url"):
-                    st.write(f"**Pull Request:** [{job['pr_url']}]({job['pr_url']})")
+                if job.get("output_url"):
+                    st.write(f"**Output:** [{job['output_url']}]({job['output_url']})")
                 if job.get("error"):
                     st.error(f"**Error:**\n```\n{job['error']}\n```")

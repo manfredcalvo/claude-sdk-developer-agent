@@ -28,6 +28,9 @@ variables:
   github_secret_key:
     description: "Secret key for the GitHub PAT in the secret scope"
     default: "github-token"
+  lakebase_database_id:
+    description: "Lakebase database ID (auto-generated, find in UI after first deploy)"
+    default: "db-nw1q-vb10di0p9w"
 
 resources:
   experiments:
@@ -56,6 +59,11 @@ resources:
           experiment:
             experiment_id: ${resources.experiments.agent_experiment.id}
             permission: CAN_EDIT
+        - name: postgres
+          postgres:
+            branch: projects/bcp-agent-db-${var.resource_name_suffix}/branches/production
+            database: projects/bcp-agent-db-${var.resource_name_suffix}/branches/production/databases/${var.lakebase_database_id}
+            permission: CAN_CONNECT_AND_CREATE
 
   jobs:
     etl_agent_job:
@@ -74,8 +82,6 @@ resources:
               pg_user: ${var.pg_user}
               volume_path: ${var.volume_path}
               mlflow_experiment_id: ${resources.experiments.agent_experiment.id}
-              github_repo: ${var.github_repo}
-              github_secret_key: ${var.github_secret_key}
           environment_key: default
       environments:
         - environment_key: default

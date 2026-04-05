@@ -1,19 +1,19 @@
 # BCP Developer Agent
 
-An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describing your data sources, transformations, and targets — the agent generates production-ready PySpark pipeline code, unit tests, and Databricks Asset Bundle configuration. Generated code is automatically pushed to GitHub as a pull request.
+An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describing your data sources, transformations, and targets — the agent generates production-ready PySpark pipeline code, unit tests, and Databricks Asset Bundle configuration.
 
 ## Architecture
 
 ```
-[Streamlit App]  →  [Lakebase DB]  →  [Databricks Job]  →  [Claude Agent SDK]  →  [GitHub PR]
-   (upload spec)     (job queue)      (runs notebook)       (generates code)       (push + PR)
+[Streamlit App]  →  [Lakebase DB]  →  [Databricks Job]  →  [Claude Agent SDK]  →  [UC Volume]
+   (upload spec)     (job queue)      (runs notebook)       (generates code)       (output)
 ```
 
 - **Streamlit App**: Web UI for uploading specs and tracking job status. Deployed as a Databricks App.
 - **Lakebase**: PostgreSQL database storing the job queue (`agent_jobs` table).
 - **Databricks Job**: Serverless notebook that runs the Claude agent to generate pipeline code.
 - **Claude Agent SDK**: Uses Databricks AI Gateway to call Claude, guided by skills in `.claude/skills/`.
-- **GitHub Integration**: After generation, the code is pushed to a branch and a PR is opened automatically.
+- **UC Volume**: Generated pipeline code is written to a Unity Catalog volume, accessible via the workspace UI.
 
 ## Project Structure
 
@@ -36,10 +36,10 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 │   │   ├── agent.py                 # Claude Agent SDK runner
 │   │   ├── cli.py                   # CLI entrypoint
 │   │   └── spec_parser.py
-│   └── utils/                       # Shared code (models, DB, GitHub, spec parsing)
+│   └── utils/                       # Shared code
 │       ├── models.py                # Pydantic ETL spec models
 │       ├── db.py                    # Lakebase connection + CRUD
-│       ├── github.py                # Clone, push, and open PRs
+│       ├── github.py                # GitHub integration (clone, push, open PRs)
 │       └── spec_helpers.py          # YAML parsing helpers
 ├── notebooks/
 │   ├── run_etl_agent.py             # Databricks notebook for agent execution
@@ -57,10 +57,9 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 ## Prerequisites
 
 - Python 3.11+
-- [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) configured with a workspace profile
+- [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) (v0.295.0+) configured with a workspace profile
 - [uv](https://github.com/astral-sh/uv) (recommended) or pip
 - Git
-- A GitHub account with a PAT (for PR creation)
 - Access to a Databricks workspace with:
   - AI Gateway with Claude models enabled
   - Lakebase (PostgreSQL) capability
@@ -119,35 +118,22 @@ Update with your Databricks AI Gateway credentials:
     "permissions": {
         "allow": ["Read", "Write", "Edit", "Glob", "Grep",
                   "Bash(mkdir *)", "Bash(ls *)", "Bash(cat *)", "Bash(python *)"]
-    },
-    "mcpServers": {
-        "github": {
-            "type": "url",
-            "url": "https://api.githubcopilot.com/mcp/"
-        }
     }
 }
 ```
 
 ### 3. Create Databricks secret scope
 
-Store the auth token and GitHub PAT in a secret scope:
+Store the Databricks auth token so the notebook can authenticate with the AI Gateway:
 
 ```bash
 databricks secrets create-scope bcp-agent -p <profile>
-
-# Databricks token (for Claude Agent SDK authentication)
 echo -n "<your-databricks-pat>" | databricks secrets put-secret bcp-agent databricks-token -p <profile>
-
-# GitHub PAT (for pushing code and creating PRs)
-echo -n "<your-github-pat>" | databricks secrets put-secret bcp-agent github-token -p <profile>
 ```
-
-The GitHub PAT needs `repo` scope to push branches and create pull requests.
 
 ### 4. Update `databricks.yml` variables
 
-Edit the default values in `databricks.yml` to match your environment, or pass them at deploy time. Key variables:
+Edit the default values in `databricks.yml` to match your environment. Key variables:
 
 | Variable | Description |
 |----------|-------------|
@@ -157,8 +143,7 @@ Edit the default values in `databricks.yml` to match your environment, or pass t
 | `pg_user` | App service principal client ID (set after first deploy) |
 | `lakebase_endpoint` | Full Lakebase endpoint name (set after first deploy) |
 | `volume_path` | Unity Catalog volume for output (default: `/Volumes/<catalog>/<schema>/bcp-agent`) |
-| `github_repo` | GitHub repo for generated pipelines (default: `databricks-field-eng/bcp-developer-agent`) |
-| `github_secret_key` | Secret key for the GitHub PAT (default: `github-token`) |
+| `lakebase_database_id` | Lakebase database ID (find in UI after first deploy) |
 
 ### 5. Create the Unity Catalog volume
 
@@ -203,9 +188,19 @@ python scripts/lakebase-role-setup.py \
   --sp-client-id <service-principal-client-id>
 ```
 
-### 8. Update `databricks.yml` and `src/app.yaml`
+### 8. Configure Lakebase as app resource
 
-Update the default values for `pg_host`, `pg_user`, `lakebase_endpoint` in `databricks.yml` and `src/app.yaml` with the values from step 7. Then redeploy:
+Add Lakebase as a postgres resource to the app via the Databricks UI:
+1. Go to the app settings page
+2. Add a postgres resource with `CAN_CONNECT_AND_CREATE` permission
+3. Note the database ID (format: `db-xxxx-xxxxxxxxxx`)
+4. Update `lakebase_database_id` in `databricks.yml`
+
+Alternatively, the Lakebase resource can be configured in `databricks.yml` under the app's `resources` section if you have the database ID.
+
+### 9. Update `databricks.yml` and `src/app.yaml`
+
+Update `pg_host`, `pg_user`, `lakebase_endpoint` in `databricks.yml` and `src/app.yaml` with the values from steps 7-8. Then redeploy:
 
 ```bash
 databricks bundle deploy -p <profile>
@@ -219,7 +214,7 @@ databricks bundle run bcp_agent_app -p <profile>
 Open the app URL (shown after `databricks bundle run`) to:
 
 1. **Submit Job**: Upload a YAML ETL spec. The app validates it, inserts it into Lakebase, and triggers the agent job. A link to the Databricks job run is shown immediately.
-2. **Job Status**: View all jobs with status, cost, turns, output path, job run link, and pull request link.
+2. **Job Status**: View all jobs with status, cost, turns, job run link, and a clickable link to the output in the Unity Catalog volume.
 
 ### CLI (local development)
 
@@ -238,9 +233,8 @@ bcp-dev-agent specs/customer_transactions.yaml
 3. The serverless notebook installs dependencies, loads skills from `.claude/`
 4. The Claude agent generates pipeline code (DAB config, PySpark source, tests, job resources)
 5. Generated code is written to a Unity Catalog volume
-6. The code is pushed to a GitHub branch (`pipeline/<name>_<run_id>`) and a PR is opened
-7. Job status, cost, output path, and PR link are updated in Lakebase
-8. The Streamlit Job Status page shows everything with clickable links
+6. Job status, cost, and output volume URL are updated in Lakebase
+7. The Streamlit Job Status page shows everything with clickable links
 
 ### ETL Spec Format
 
@@ -286,6 +280,19 @@ data_quality:
 ```
 
 Supported transformation types: `filter_nulls`, `join`, `aggregate`, `deduplicate`, `rename_columns`, `add_columns`, `cast_types`.
+
+## GitHub Integration (optional)
+
+The `utils/github.py` module provides a `create_github_pr()` function that can push generated code to a GitHub repo and open a pull request. To use it:
+
+1. Store a GitHub PAT in the secret scope:
+   ```bash
+   echo -n "<your-github-pat>" | databricks secrets put-secret bcp-agent github-token -p <profile>
+   ```
+
+2. Call `create_github_pr()` from the notebook or a post-processing step. See `src/utils/github.py` for the function signature.
+
+This is not enabled by default in the notebook due to potential network restrictions in serverless environments.
 
 ## Updating Skills
 

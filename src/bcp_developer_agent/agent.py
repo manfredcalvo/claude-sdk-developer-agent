@@ -62,11 +62,19 @@ Make sure all code is production-ready and follows the conventions in CLAUDE.md.
         )
     mlflow.set_experiment(experiment_id=experiment_id)
 
+    # Pass ANTHROPIC_AUTH_TOKEN explicitly so it overrides the placeholder
+    # in settings.json when running inside Databricks notebooks
+    env_overrides = {}
+    auth_token = os.getenv("ANTHROPIC_AUTH_TOKEN")
+    if auth_token:
+        env_overrides["ANTHROPIC_AUTH_TOKEN"] = auth_token
+
     options = ClaudeAgentOptions(
         max_turns=50,
         cwd=str(project_dir),
         permission_mode="acceptEdits",
         setting_sources=["project"],
+        env=env_overrides,
     )
 
     result = {"cost_usd": None, "num_turns": None}

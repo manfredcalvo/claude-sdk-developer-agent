@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS agent_jobs (
     completed_at    TIMESTAMPTZ,
     cost_usd        NUMERIC(10, 4),
     num_turns       INTEGER,
-    output_path     TEXT,
-    pr_url          TEXT,
+    output_url      TEXT,
     run_url         TEXT,
     error           TEXT
 );
@@ -103,7 +102,7 @@ def get_jobs(workspace_client: WorkspaceClient | None = None) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute(
             """SELECT job_id, pipeline_name, status, created_at, started_at,
-                      completed_at, cost_usd, num_turns, output_path, pr_url, run_url, error
+                      completed_at, cost_usd, num_turns, output_url, run_url, error
                FROM agent_jobs ORDER BY created_at DESC"""
         )
         columns = [desc[0] for desc in cur.description]
@@ -117,8 +116,7 @@ def update_job_status(
     status: str,
     cost_usd: float | None = None,
     num_turns: int | None = None,
-    output_path: str | None = None,
-    pr_url: str | None = None,
+    output_url: str | None = None,
     run_url: str | None = None,
     error: str | None = None,
     workspace_client: WorkspaceClient | None = None,
@@ -135,9 +133,9 @@ def update_job_status(
             cur.execute(
                 """UPDATE agent_jobs
                    SET status = 'completed', completed_at = now(),
-                       cost_usd = %s, num_turns = %s, output_path = %s, pr_url = %s
+                       cost_usd = %s, num_turns = %s, output_url = %s
                    WHERE job_id = %s""",
-                (cost_usd, num_turns, output_path, pr_url, job_id),
+                (cost_usd, num_turns, output_url, job_id),
             )
         elif status == "failed":
             cur.execute(

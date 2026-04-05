@@ -49,7 +49,10 @@ def create_github_pr(
         shutil.rmtree(clone_dir)
 
     # Shallow clone
-    _git("clone", "--depth", "1", git_url, clone_dir, cwd="/tmp")
+    clone_result = _git("clone", "--depth", "1", git_url, clone_dir, cwd="/tmp")
+    if clone_result.returncode != 0:
+        print(f"  Clone failed: {clone_result.stderr.strip()}")
+        return None
 
     # Configure git identity
     _git("config", "user.email", "bcp-developer-agent@databricks.com")

@@ -18,10 +18,9 @@ output/
 # Secrets (never commit)
 .env
 
-# Claude Code runtime files and secrets
+# Claude Code runtime files
 .claude/mlflow/
 .claude/memory/
-.claude/settings.json
 
 # Downloaded skills (recreated by scripts/setup-skills.sh)
 # Keep only the custom etl-developer skill

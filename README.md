@@ -20,7 +20,7 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 ```
 ├── .claude/
 │   ├── CLAUDE.md                    # Agent instructions and conventions
-│   ├── settings.json.template       # Template for model, API gateway, and permissions
+│   ├── settings.json                # Model, API gateway, and permissions config (no secrets)
 │   └── skills/                      # Databricks skills (downloaded from ai-dev-kit)
 │       ├── databricks-bundles/
 │       ├── databricks-jobs/
@@ -95,31 +95,13 @@ python scripts/generate-app-requirements.py
 
 ### 2. Configure `.claude/settings.json`
 
-Copy the template and fill in your credentials:
-
-```bash
-cp .claude/settings.json.template .claude/settings.json
-```
-
-Update with your Databricks AI Gateway credentials:
+Update `ANTHROPIC_BASE_URL` with your workspace's AI Gateway URL:
 
 ```json
-{
-    "env": {
-        "ANTHROPIC_MODEL": "databricks-claude-sonnet-4-6",
-        "ANTHROPIC_BASE_URL": "https://<workspace-id>.ai-gateway.cloud.databricks.com/anthropic",
-        "ANTHROPIC_AUTH_TOKEN": "<your-databricks-pat>",
-        "ANTHROPIC_CUSTOM_HEADERS": "x-databricks-use-coding-agent-mode: true",
-        "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": "databricks-claude-opus-4-6",
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": "databricks-claude-sonnet-4-6",
-        "CLAUDE_CODE_SUBAGENT_MODEL": "databricks-claude-sonnet-4-6"
-    },
-    "permissions": {
-        "allow": ["Read", "Write", "Edit", "Glob", "Grep",
-                  "Bash(mkdir *)", "Bash(ls *)", "Bash(cat *)", "Bash(python *)"]
-    }
-}
+"ANTHROPIC_BASE_URL": "https://<workspace-id>.ai-gateway.cloud.databricks.com/anthropic"
+```
+
+The auth token is **not** stored in settings.json — it's managed via Databricks secret scope (see step 3). For local CLI usage, set `ANTHROPIC_AUTH_TOKEN` as an environment variable.
 ```
 
 ### 3. Create Databricks secret scope

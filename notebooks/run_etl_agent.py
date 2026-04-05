@@ -42,6 +42,7 @@ dbutils.library.restartPython()
 import sys
 import os
 import asyncio
+import shutil
 import traceback
 
 import nest_asyncio
@@ -63,6 +64,35 @@ from bcp_developer_agent.agent import run_agent
 
 nest_asyncio.apply()
 
+
+def copy_output_to_volume(local_dir: str, volume_dir: str):
+    """Copy generated output from local directory to the UC volume."""
+    if os.path.exists(volume_dir):
+        shutil.rmtree(volume_dir)
+    shutil.copytree(local_dir, volume_dir)
+    print(f"Copied output to volume: {volume_dir}")
+
+
+def create_volume_url(workspace_client: WorkspaceClient, volume_path: str, output_dir: str) -> str:
+    """Build a workspace UI URL for a volume directory.
+
+    Args:
+        workspace_client: Authenticated WorkspaceClient.
+        volume_path: Base volume path (e.g. /Volumes/catalog/schema/volume).
+        output_dir: Full path to the output directory in the volume.
+
+    Returns:
+        Clickable URL to the volume directory in the Databricks UI.
+    """
+    from urllib.parse import quote
+    workspace_url = workspace_client.config.host.rstrip("/")
+    workspace_id = workspace_client.get_workspace_id()
+    volume_parts = volume_path.replace("/Volumes/", "").split("/")
+    volume_base = "/".join(volume_parts[:3])
+    encoded_path = quote(f"{output_dir}/", safe="")
+    return f"{workspace_url}/explore/data/volumes/{volume_base}?o={workspace_id}&volumePath={encoded_path}"
+
+
 print(f"Python path includes: {src_path}")
 
 # COMMAND ----------
@@ -74,7 +104,7 @@ print(f"Python path includes: {src_path}")
 
 w = WorkspaceClient()
 
-# Auth token from secret scope
+# Auth token from secret scope (all other Anthropic config comes from .claude/settings.json)
 secret_scope = dbutils.widgets.get("secret_scope")
 secret_key = dbutils.widgets.get("secret_key")
 os.environ["ANTHROPIC_AUTH_TOKEN"] = dbutils.secrets.get(scope=secret_scope, key=secret_key)
@@ -135,19 +165,15 @@ spec = parse_spec_yaml(spec_yaml)
 run_id_short = run_id[:4] if run_id else job_id[:4]
 output_folder_name = f"{spec.pipeline_name}_{run_id_short}"
 
-# project_dir = bundle files root (where .claude/ with skills lives)
-# output goes to the volume
+# Agent writes to local bundle dir (where .claude/ with skills lives)
+# After completion, output is copied to the volume
 project_dir = bundle_files_root
-output_dir = os.path.join(volume_path, "output", output_folder_name)
-os.makedirs(output_dir, exist_ok=True)
-
-# Symlink output/ in project_dir to the volume so agent writes there
-project_output = os.path.join(project_dir, "output")
-if not os.path.exists(project_output):
-    os.symlink(os.path.join(volume_path, "output"), project_output)
+local_output_dir = os.path.join(project_dir, "output", output_folder_name)
+volume_output_dir = os.path.join(volume_path, "output", output_folder_name)
 
 print(f"Project dir (skills): {project_dir}")
-print(f"Output: {output_dir}")
+print(f"Local output: {local_output_dir}")
+print(f"Volume output: {volume_output_dir}")
 if run_id:
     print(f"Run ID: {run_id}")
 
@@ -160,9 +186,11 @@ except RuntimeError:
 try:
     result = loop.run_until_complete(run_agent(spec, project_dir, output_name=output_folder_name))
 
+    # Copy output from local dir to the volume
+    copy_output_to_volume(local_output_dir, volume_output_dir)
+
     # Build the volume URL for the workspace UI
-    workspace_url = w.config.host.rstrip("/")
-    output_url = f"{workspace_url}/explore/data/volumes/{output_dir.replace('/Volumes/', '').replace('/', '/')}"
+    output_url = create_volume_url(w, volume_path, volume_output_dir)
 
     update_job_status(
         job_id, "completed",

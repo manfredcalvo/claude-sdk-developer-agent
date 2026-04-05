@@ -22,6 +22,12 @@ variables:
   volume_path:
     description: "Volume path for agent output"
     default: "/Volumes/workshop_andrea/yape/bcp-agent"
+  github_repo:
+    description: "GitHub repo for generated pipelines (owner/name)"
+    default: "databricks-field-eng/bcp-developer-agent"
+  github_secret_key:
+    description: "Secret key for the GitHub PAT in the secret scope"
+    default: "github-token"
 
 resources:
   experiments:
@@ -68,6 +74,8 @@ resources:
               pg_user: ${var.pg_user}
               volume_path: ${var.volume_path}
               mlflow_experiment_id: ${resources.experiments.agent_experiment.id}
+              github_repo: ${var.github_repo}
+              github_secret_key: ${var.github_secret_key}
           environment_key: default
       environments:
         - environment_key: default

@@ -15,23 +15,25 @@ import os
 MLFLOW_EXPERIMENT_ID = os.getenv("MLFLOW_EXPERIMENT_ID")
 
 
-async def run_agent(spec: ETLSpec, project_dir: str | Path) -> dict:
+async def run_agent(spec: ETLSpec, project_dir: str | Path, output_name: str | None = None) -> dict:
     """Run the Claude Code agent to generate ETL pipeline code from a spec.
 
     Args:
         spec: Parsed and validated ETL specification.
         project_dir: Path to the project root (where .claude/ lives).
+        output_name: Custom output folder name. Defaults to spec.pipeline_name.
 
     Returns:
         Dict with cost_usd and num_turns from the agent run.
     """
     project_dir = Path(project_dir).resolve()
-    output_dir = project_dir / "output" / spec.pipeline_name
+    output_name = output_name or spec.pipeline_name
+    output_dir = project_dir / "output" / output_name
     output_dir.mkdir(parents=True, exist_ok=True)
 
     prompt = f"""Generate a complete ETL pipeline from the following specification.
 
-Write all generated code to: output/{spec.pipeline_name}/
+Write all generated code to: output/{output_name}/
 
 Use the skills available in .claude/skills/ to guide your implementation.
 Read the spec carefully and choose the appropriate skills and patterns.

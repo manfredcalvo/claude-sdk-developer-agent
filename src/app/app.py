@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import streamlit as st
 from databricks.sdk import WorkspaceClient
 from utils.models import ETLSpec
-from utils.db import init_db, insert_job, get_jobs
+from utils.db import init_db, insert_job, get_jobs, update_job_status
 from utils.spec_helpers import parse_spec_yaml
 
 st.set_page_config(
@@ -24,14 +24,17 @@ init_db()
 AGENT_JOB_ID = os.getenv("AGENT_JOB_ID")
 
 
-def trigger_agent_job(job_id: str):
-    """Trigger the Databricks Job that runs the ETL agent."""
+def trigger_agent_job(job_id: str) -> tuple[int, str]:
+    """Trigger the Databricks Job and return (run_id, run_url)."""
     w = WorkspaceClient()
     run = w.jobs.run_now(
         job_id=int(AGENT_JOB_ID),
-        job_parameters={"job_id": job_id},
+        job_parameters={"job_id": job_id, "run_id": ""},  # run_id filled below
     )
-    return run.run_id
+    run_id = run.run_id
+    workspace_url = w.config.host.rstrip("/")
+    run_url = f"{workspace_url}/#job/{AGENT_JOB_ID}/run/{run_id}"
+    return run_id, run_url
 
 
 # Sidebar navigation
@@ -62,8 +65,12 @@ if page == "Submit Job":
                 db_job_id = insert_job(spec.pipeline_name, raw_yaml)
 
                 if AGENT_JOB_ID:
-                    run_id = trigger_agent_job(db_job_id)
-                    st.success(f"Job submitted and agent triggered! Job ID: `{db_job_id}`, Run ID: `{run_id}`")
+                    run_id, run_url = trigger_agent_job(db_job_id)
+                    # Store run_url immediately so it's visible in Job Status
+                    update_job_status(db_job_id, "running", run_url=run_url)
+                    st.success(f"Job submitted and agent triggered!")
+                    st.markdown(f"**Job ID:** `{db_job_id}`")
+                    st.markdown(f"**Run:** [{run_url}]({run_url})")
                 else:
                     st.success(f"Job submitted! ID: `{db_job_id}`")
                     st.warning("AGENT_JOB_ID not configured.")
@@ -100,7 +107,11 @@ elif page == "Job Status":
                     col_a, col_b = st.columns(2)
                     col_a.metric("Cost (USD)", f"${job['cost_usd']}")
                     col_b.metric("Turns", job.get("num_turns", "N/A"))
+                if job.get("run_url"):
+                    st.write(f"**Job Run:** [{job['run_url']}]({job['run_url']})")
                 if job.get("output_path"):
                     st.write(f"**Output:** `{job['output_path']}`")
+                if job.get("pr_url"):
+                    st.write(f"**Pull Request:** [{job['pr_url']}]({job['pr_url']})")
                 if job.get("error"):
                     st.error(f"**Error:**\n```\n{job['error']}\n```")

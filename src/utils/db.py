@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS agent_jobs (
     cost_usd        NUMERIC(10, 4),
     num_turns       INTEGER,
     output_path     TEXT,
+    pr_url          TEXT,
+    run_url         TEXT,
     error           TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_agent_jobs_status ON agent_jobs (status);
@@ -101,7 +103,7 @@ def get_jobs(workspace_client: WorkspaceClient | None = None) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute(
             """SELECT job_id, pipeline_name, status, created_at, started_at,
-                      completed_at, cost_usd, num_turns, output_path, error
+                      completed_at, cost_usd, num_turns, output_path, pr_url, run_url, error
                FROM agent_jobs ORDER BY created_at DESC"""
         )
         columns = [desc[0] for desc in cur.description]
@@ -116,6 +118,8 @@ def update_job_status(
     cost_usd: float | None = None,
     num_turns: int | None = None,
     output_path: str | None = None,
+    pr_url: str | None = None,
+    run_url: str | None = None,
     error: str | None = None,
     workspace_client: WorkspaceClient | None = None,
 ):
@@ -124,16 +128,16 @@ def update_job_status(
     with conn.cursor() as cur:
         if status == "running":
             cur.execute(
-                "UPDATE agent_jobs SET status = 'running', started_at = now() WHERE job_id = %s",
-                (job_id,),
+                "UPDATE agent_jobs SET status = 'running', started_at = now(), run_url = %s WHERE job_id = %s",
+                (run_url, job_id),
             )
         elif status == "completed":
             cur.execute(
                 """UPDATE agent_jobs
                    SET status = 'completed', completed_at = now(),
-                       cost_usd = %s, num_turns = %s, output_path = %s
+                       cost_usd = %s, num_turns = %s, output_path = %s, pr_url = %s
                    WHERE job_id = %s""",
-                (cost_usd, num_turns, output_path, job_id),
+                (cost_usd, num_turns, output_path, pr_url, job_id),
             )
         elif status == "failed":
             cur.execute(

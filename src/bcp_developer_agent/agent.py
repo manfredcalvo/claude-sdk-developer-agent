@@ -12,8 +12,6 @@ from .spec_parser import parse_spec
 
 import os
 
-MLFLOW_EXPERIMENT_ID = os.getenv("MLFLOW_EXPERIMENT_ID")
-
 
 async def run_agent(spec: ETLSpec, project_dir: str | Path, output_name: str | None = None) -> dict:
     """Run the Claude Code agent to generate ETL pipeline code from a spec.
@@ -56,12 +54,13 @@ Make sure all code is production-ready and follows the conventions in CLAUDE.md.
     # Enable MLflow tracing for Claude Agent SDK
     mlflow.set_tracking_uri("databricks")
     mlflow.anthropic.autolog()
-    if not MLFLOW_EXPERIMENT_ID:
+    experiment_id = os.getenv("MLFLOW_EXPERIMENT_ID")
+    if not experiment_id:
         raise ValueError(
             "MLFLOW_EXPERIMENT_ID environment variable is required. "
-            "Set it in .claude/settings.json or pass via job parameters."
+            "Pass via job parameters or set before calling run_agent()."
         )
-    mlflow.set_experiment(experiment_id=MLFLOW_EXPERIMENT_ID)
+    mlflow.set_experiment(experiment_id=experiment_id)
 
     options = ClaudeAgentOptions(
         max_turns=50,

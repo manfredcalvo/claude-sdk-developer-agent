@@ -60,7 +60,7 @@ if explicit_src not in sys.path:
 from databricks.sdk import WorkspaceClient
 from utils.db import get_connection, update_job_status
 from utils.spec_helpers import parse_spec_yaml
-from bcp_developer_agent.agent import run_agent
+from claude_sdk_developer_agent.agent import run_agent
 
 nest_asyncio.apply()
 

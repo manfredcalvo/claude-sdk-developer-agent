@@ -32,7 +32,7 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 │   ├── app/                         # Streamlit app (deployed to Databricks)
 │   │   ├── app.py
 │   │   └── requirements.txt         # Auto-generated from pyproject.toml
-│   ├── bcp_developer_agent/         # Agent package (CLI)
+│   ├── claude_sdk_developer_agent/         # Agent package (CLI)
 │   │   ├── agent.py                 # Claude Agent SDK runner
 │   │   ├── cli.py                   # CLI entrypoint
 │   │   └── spec_parser.py
@@ -221,10 +221,10 @@ Open the app URL (shown after `databricks bundle run`) to:
 
 ```bash
 # Validate a spec
-bcp-dev-agent --validate-only specs/customer_transactions.yaml
+claude-sdk-agent --validate-only specs/customer_transactions.yaml
 
 # Generate a pipeline locally (requires Claude Code CLI)
-bcp-dev-agent specs/customer_transactions.yaml
+claude-sdk-agent specs/customer_transactions.yaml
 ```
 
 ### What happens when you submit a spec

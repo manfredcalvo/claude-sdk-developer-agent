@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from bcp_developer_agent.spec_parser import parse_spec, ETLSpec
+from claude_sdk_developer_agent.spec_parser import parse_spec, ETLSpec
 
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"

@@ -1,6 +1,6 @@
 """Generate requirements files from pyproject.toml.
 
-- src/app/requirements.txt: base + [app] deps (for Streamlit app)
+- src/requirements.txt: base + [app] deps (for Streamlit app)
 - notebooks/requirements.txt: base + [agent] deps (for Databricks notebook)
 """
 
@@ -17,7 +17,7 @@ base_deps = config["project"]["dependencies"]
 optional = config["project"].get("optional-dependencies", {})
 
 targets = {
-    ROOT / "src" / "app" / "requirements.txt": ("app", "Streamlit app"),
+    ROOT / "src" / "requirements.txt": ("app", "Streamlit app"),
     ROOT / "notebooks" / "requirements.txt": ("agent", "Databricks notebook"),
 }
 

@@ -195,18 +195,14 @@ python scripts/lakebase-role-setup.py \
 
 ### 8. Configure Lakebase as app resource
 
-The Lakebase resource is configured in `databricks.yml` under the app's `resources` section. Get the database ID from the CLI output in step 7, then update the default value in `databricks.yml`:
+Get the database ID from the CLI output in step 7 and update the default value in `databricks.yml`:
 
 ```yaml
 lakebase_database_id:
   default: "db-xxxx-xxxxxxxxxx"   # from list-databases output
 ```
 
-Alternatively, add Lakebase as a postgres resource via the Databricks UI:
-1. Go to the app settings page
-2. Add a postgres resource with `CAN_CONNECT_AND_CREATE` permission
-3. Note the database ID (format: `db-xxxx-xxxxxxxxxx`)
-4. Update `lakebase_database_id` in `databricks.yml`
+The Lakebase resource is already configured in `databricks.yml` under the app's `resources` section. The UI can be used to attach the resource to the app, but the database ID can only be retrieved via the CLI.
 
 ### 9. Update `databricks.yml` and `src/app.yaml`
 

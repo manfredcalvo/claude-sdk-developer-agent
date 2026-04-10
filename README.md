@@ -71,8 +71,8 @@ An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describi
 ### 1. Clone and install
 
 ```bash
-git clone git@github.com:databricks-field-eng/bcp-developer-agent.git bcp_developer_agent
-cd bcp_developer_agent
+git clone git@github.com:databricks-field-eng/claude-sdk-developer-agent.git
+cd claude-sdk-developer-agent
 
 # Full setup (installs skills, creates venv, installs deps)
 ./scripts/setup.sh
@@ -95,14 +95,33 @@ python scripts/generate-app-requirements.py
 
 ### 2. Configure `.claude/settings.json`
 
-Update `ANTHROPIC_BASE_URL` with your workspace's AI Gateway URL:
+All Claude/Anthropic settings are in `.claude/settings.json` under the `env` key. Update these to match your Databricks workspace:
 
 ```json
-"ANTHROPIC_BASE_URL": "https://<workspace-id>.ai-gateway.cloud.databricks.com/anthropic"
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://<workspace-id>.ai-gateway.cloud.databricks.com/anthropic",
+    "ANTHROPIC_MODEL": "databricks-claude-opus-4-6",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "databricks-claude-opus-4-6",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "databricks-claude-sonnet-4-6",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "databricks-claude-sonnet-4-6",
+    "ANTHROPIC_CUSTOM_HEADERS": "x-databricks-use-coding-agent-mode: true",
+    "ANTHROPIC_AUTH_TOKEN": "<your-databricks-pat>",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1"
+  }
+}
 ```
 
-The auth token is **not** stored in settings.json — it's managed via Databricks secret scope (see step 3). For local CLI usage, set `ANTHROPIC_AUTH_TOKEN` as an environment variable.
-```
+| Variable | Description |
+|----------|-------------|
+| `ANTHROPIC_BASE_URL` | Your workspace's AI Gateway URL. Find it in the Databricks UI under **AI Gateway**. |
+| `ANTHROPIC_MODEL` | Primary model used by the agent. Use a Databricks-hosted Claude model (e.g., `databricks-claude-opus-4-6`). |
+| `ANTHROPIC_DEFAULT_OPUS_MODEL` | Model resolved when code requests the Opus family. Set to a Databricks-hosted Opus endpoint. |
+| `ANTHROPIC_DEFAULT_SONNET_MODEL` | Model resolved when code requests the Sonnet family. Set to a Databricks-hosted Sonnet endpoint. |
+| `CLAUDE_CODE_SUBAGENT_MODEL` | Model used for Claude Code subagents (background tasks, parallel tool calls). A faster/cheaper model is recommended. |
+| `ANTHROPIC_CUSTOM_HEADERS` | Extra HTTP headers sent with every request. `x-databricks-use-coding-agent-mode: true` enables extended tool-use limits on the AI Gateway. |
+| `ANTHROPIC_AUTH_TOKEN` | Databricks PAT used to authenticate with the AI Gateway. **For production**, this is managed via a Databricks secret scope (see step 3) and should not be committed to source control. For local CLI usage, set it here or export it as an environment variable. |
+| `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` | Set to `"1"` to disable Claude Code beta features that may not be supported by the Databricks AI Gateway. |
 
 ### 3. Create Databricks secret scope
 

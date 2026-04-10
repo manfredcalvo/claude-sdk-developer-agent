@@ -1,4 +1,4 @@
-# BCP Developer Agent
+# Claude SDK Developer Agent
 
 An AI-powered ETL pipeline generator for Databricks. Upload a YAML spec describing your data sources, transformations, and targets — the agent generates production-ready PySpark pipeline code, unit tests, and Databricks Asset Bundle configuration.
 

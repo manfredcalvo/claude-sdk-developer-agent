@@ -1,4 +1,4 @@
-"""CLI entrypoint for the BCP Developer Agent."""
+"""CLI entrypoint for the Claude SDK Developer Agent."""
 
 import argparse
 import sys

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Full setup script for the BCP Developer Agent
+# Full setup script for the Claude SDK Developer Agent
 # Run from the project root: ./scripts/setup.sh
 
-echo "=== BCP Developer Agent — Full Setup ==="
+echo "=== Claude SDK Developer Agent — Full Setup ==="
 echo ""
 
 # 1. Install skills

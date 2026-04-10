@@ -15,6 +15,6 @@ env:
   - name: PGSSLMODE
     value: require
   - name: LAKEBASE_ENDPOINT_NAME
-    value: "projects/bcp-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
+    value: "projects/claude-sdk-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
   - name: AGENT_JOB_ID
     value: "173374757447305"

@@ -1,4 +1,4 @@
-"""BCP Developer Agent — Streamlit UI for ETL pipeline generation."""
+"""Claude SDK Developer Agent — Streamlit UI for ETL pipeline generation."""
 
 import os
 import sys
@@ -13,7 +13,7 @@ from utils.db import init_db, insert_job, get_jobs, update_job_status
 from utils.spec_helpers import parse_spec_yaml
 
 st.set_page_config(
-    page_title="BCP Developer Agent",
+    page_title="Claude SDK Developer Agent",
     layout="wide",
 )
 

@@ -1,12 +1,12 @@
 bundle:
-  name: bcp-developer-agent
+  name: claude-sdk-developer-agent
 
 variables:
   resource_name_suffix:
     description: "Suffix for resource names to avoid collisions"
   secret_scope:
     description: "Databricks secret scope for auth tokens"
-    default: "bcp-agent"
+    default: "claude-sdk-agent"
   secret_key:
     description: "Key within the secret scope for Databricks token"
     default: "databricks-token"
@@ -18,13 +18,13 @@ variables:
     default: "b653cdb8-38a0-4477-884f-9793c2285cf3"
   lakebase_endpoint:
     description: "Lakebase endpoint name"
-    default: "projects/bcp-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
+    default: "projects/claude-sdk-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
   volume_path:
     description: "Volume path for agent output"
-    default: "/Volumes/workshop_andrea/yape/bcp-agent"
+    default: "/Volumes/workshop_andrea/yape/claude-sdk-agent"
   github_repo:
     description: "GitHub repo for generated pipelines (owner/name)"
-    default: "databricks-field-eng/bcp-developer-agent"
+    default: "databricks-field-eng/claude-sdk-developer-agent"
   github_secret_key:
     description: "Secret key for the GitHub PAT in the secret scope"
     default: "github-token"
@@ -35,18 +35,18 @@ variables:
 resources:
   experiments:
     agent_experiment:
-      name: /Users/${workspace.current_user.userName}/bcp-agent-developer-exp
+      name: /Users/${workspace.current_user.userName}/claude-sdk-developer-exp
 
   postgres_projects:
     agent_lakebase:
-      project_id: 'bcp-agent-db-${var.resource_name_suffix}'
-      display_name: 'BCP Agent DB'
+      project_id: 'claude-sdk-agent-db-${var.resource_name_suffix}'
+      display_name: 'Claude SDK Agent DB'
       pg_version: 17
 
   apps:
-    bcp_agent_app:
-      name: bcp-etl-agent
-      description: "BCP Developer Agent - ETL Pipeline Generator"
+    claude_sdk_agent_app:
+      name: claude-sdk-etl-agent
+      description: "Claude SDK Developer Agent - ETL Pipeline Generator"
       source_code_path: ./src
       resources:
         - name: agent-job
@@ -61,13 +61,13 @@ resources:
             permission: CAN_EDIT
         - name: postgres
           postgres:
-            branch: projects/bcp-agent-db-${var.resource_name_suffix}/branches/production
-            database: projects/bcp-agent-db-${var.resource_name_suffix}/branches/production/databases/${var.lakebase_database_id}
+            branch: projects/claude-sdk-agent-db-${var.resource_name_suffix}/branches/production
+            database: projects/claude-sdk-agent-db-${var.resource_name_suffix}/branches/production/databases/${var.lakebase_database_id}
             permission: CAN_CONNECT_AND_CREATE
 
   jobs:
     etl_agent_job:
-      name: "[${bundle.target}] bcp-etl-agent-runner"
+      name: "[${bundle.target}] claude-sdk-etl-agent-runner"
       tasks:
         - task_key: "run_agent"
           notebook_task:

@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # BCP Developer Agent — ETL Pipeline Generator
+# MAGIC # Claude SDK Developer Agent — ETL Pipeline Generator
 # MAGIC
 # MAGIC Runs the ETL developer agent to generate pipeline code from a YAML spec.
 # MAGIC Triggered by the Streamlit app when a user submits a job.
@@ -9,12 +9,12 @@
 
 # Widget Parameters
 dbutils.widgets.text("job_id", "", "Job ID (UUID)")
-dbutils.widgets.text("secret_scope", "bcp-agent", "Secret Scope")
+dbutils.widgets.text("secret_scope", "claude-sdk-agent", "Secret Scope")
 dbutils.widgets.text("secret_key", "databricks-token", "Secret Key")
 dbutils.widgets.text("lakebase_endpoint", "", "Lakebase Endpoint Name")
 dbutils.widgets.text("pg_host", "", "Lakebase PGHOST")
 dbutils.widgets.text("pg_user", "", "Lakebase PGUSER")
-dbutils.widgets.text("volume_path", "/Volumes/workshop_andrea/yape/bcp-agent", "Volume Path for output")
+dbutils.widgets.text("volume_path", "/Volumes/workshop_andrea/yape/claude-sdk-agent", "Volume Path for output")
 dbutils.widgets.text("mlflow_experiment_id", "", "MLflow Experiment ID")
 
 # COMMAND ----------
@@ -53,7 +53,7 @@ src_path = os.path.join(bundle_files_root, "src")
 if src_path not in sys.path:
     sys.path.insert(0, src_path)
 
-explicit_src = "/Workspace/Users/manffred.calvosanchez@databricks.com/.bundle/bcp-developer-agent/dev/files/src"
+explicit_src = "/Workspace/Users/manffred.calvosanchez@databricks.com/.bundle/claude-sdk-developer-agent/dev/files/src"
 if explicit_src not in sys.path:
     sys.path.insert(0, explicit_src)
 

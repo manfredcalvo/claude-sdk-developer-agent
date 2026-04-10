@@ -128,8 +128,8 @@ All Claude/Anthropic settings are in `.claude/settings.json` under the `env` key
 Store the Databricks auth token so the notebook can authenticate with the AI Gateway:
 
 ```bash
-databricks secrets create-scope bcp-agent -p <profile>
-echo -n "<your-databricks-pat>" | databricks secrets put-secret bcp-agent databricks-token -p <profile>
+databricks secrets create-scope claude-sdk-agent -p <profile>
+echo -n "<your-databricks-pat>" | databricks secrets put-secret claude-sdk-agent databricks-token -p <profile>
 ```
 
 ### 4. Update `databricks.yml` variables
@@ -138,18 +138,18 @@ Edit the default values in `databricks.yml` to match your environment. Key varia
 
 | Variable | Description |
 |----------|-------------|
-| `secret_scope` | Secret scope name (default: `bcp-agent`) |
+| `secret_scope` | Secret scope name (default: `claude-sdk-agent`) |
 | `secret_key` | Secret key for the Databricks token (default: `databricks-token`) |
 | `pg_host` | Lakebase endpoint host (set after first deploy) |
 | `pg_user` | App service principal client ID (set after first deploy) |
 | `lakebase_endpoint` | Full Lakebase endpoint name (set after first deploy) |
-| `volume_path` | Unity Catalog volume for output (default: `/Volumes/<catalog>/<schema>/bcp-agent`) |
+| `volume_path` | Unity Catalog volume for output (default: `/Volumes/<catalog>/<schema>/claude-sdk-agent`) |
 | `lakebase_database_id` | Lakebase database ID (find in UI after first deploy) |
 
 ### 5. Create the Unity Catalog volume
 
 ```bash
-databricks volumes create <catalog> <schema> bcp-agent MANAGED -p <profile>
+databricks volumes create <catalog> <schema> claude-sdk-agent MANAGED -p <profile>
 ```
 
 ### 6. Deploy
@@ -162,7 +162,7 @@ databricks bundle validate -p <profile>
 databricks bundle deploy -p <profile>
 
 # Start the app
-databricks bundle run bcp_agent_app -p <profile>
+databricks bundle run claude_sdk_agent_app -p <profile>
 ```
 
 ### 7. Set up Lakebase permissions
@@ -205,7 +205,7 @@ Update `pg_host`, `pg_user`, `lakebase_endpoint` in `databricks.yml` and `src/ap
 
 ```bash
 databricks bundle deploy -p <profile>
-databricks bundle run bcp_agent_app -p <profile>
+databricks bundle run claude_sdk_agent_app -p <profile>
 ```
 
 ## Usage
@@ -288,7 +288,7 @@ The `utils/github.py` module provides a `create_github_pr()` function that can p
 
 1. Store a GitHub PAT in the secret scope:
    ```bash
-   echo -n "<your-github-pat>" | databricks secrets put-secret bcp-agent github-token -p <profile>
+   echo -n "<your-github-pat>" | databricks secrets put-secret claude-sdk-agent github-token -p <profile>
    ```
 
 2. Call `create_github_pr()` from the notebook or a post-processing step. See `src/utils/github.py` for the function signature.

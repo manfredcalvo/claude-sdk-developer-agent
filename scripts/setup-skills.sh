@@ -20,7 +20,7 @@ SKILLS=(
     databricks-unity-catalog
 )
 
-echo "=== BCP Developer Agent — Skills Setup ==="
+echo "=== Claude SDK Developer Agent — Skills Setup ==="
 echo ""
 
 # Clone to temp dir

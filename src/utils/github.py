@@ -55,8 +55,8 @@ def create_github_pr(
         return None
 
     # Configure git identity
-    _git("config", "user.email", "bcp-developer-agent@databricks.com")
-    _git("config", "user.name", "BCP Developer Agent")
+    _git("config", "user.email", "claude-sdk-developer-agent@databricks.com")
+    _git("config", "user.name", "Claude SDK Developer Agent")
 
     # Create branch
     _git("checkout", "-b", branch_name)

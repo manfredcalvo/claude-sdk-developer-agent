@@ -30,7 +30,7 @@ variables:
     default: "github-token"
   lakebase_database_id:
     description: "Lakebase database ID (auto-generated, find in UI after first deploy)"
-    default: "db-nw1q-vb10di0p9w"
+    default: "db-ucf8-2je8b8itf2"
 
 resources:
   experiments:

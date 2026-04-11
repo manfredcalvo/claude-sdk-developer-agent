@@ -53,9 +53,6 @@ def main():
     # Step 1: Create Postgres role for the service principal (idempotent)
     print("Step 1: Creating Postgres role for service principal...")
     try:
-        w.postgres.get_role(name=f"{branch}/roles/app-sp")
-        print("  Role already exists, skipping")
-    except Exception:
         w.postgres.create_role(
             parent=branch,
             role_id="app-sp",
@@ -69,6 +66,11 @@ def main():
             )
         )
         print("  Role created successfully")
+    except Exception as e:
+        if "already exists" in str(e):
+            print("  Role already exists, skipping")
+        else:
+            raise
 
     # Step 2: Get endpoint host
     print("\nStep 2: Getting Lakebase endpoint host...")

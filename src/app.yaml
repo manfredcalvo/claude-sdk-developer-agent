@@ -7,9 +7,6 @@ env:
   - name: PGSSLMODE
     value: require
   - name: LAKEBASE_ENDPOINT_NAME
-    value: "projects/claude-sdk-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
+    valueFrom: postgres
   - name: AGENT_JOB_ID
-    valueFrom:
-      resource:
-        name: agent-job
-        key: id
+    valueFrom: agent-job

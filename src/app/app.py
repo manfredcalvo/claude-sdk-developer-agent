@@ -27,9 +27,19 @@ AGENT_JOB_ID = os.getenv("AGENT_JOB_ID")
 def trigger_agent_job(job_id: str) -> tuple[int, str]:
     """Trigger the Databricks Job and return (run_id, run_url)."""
     w = WorkspaceClient()
+    params: dict[str, str] = {"job_id": job_id}
+    # Forward DB connection values from the app's environment when available
+    for env_var, param_key in [
+        ("PGHOST", "pg_host"),
+        ("PGUSER", "pg_user"),
+        ("LAKEBASE_ENDPOINT_NAME", "lakebase_endpoint"),
+    ]:
+        val = os.getenv(env_var)
+        if val:
+            params[param_key] = val
     run = w.jobs.run_now(
         job_id=int(AGENT_JOB_ID),
-        job_parameters={"job_id": job_id, "run_id": ""},  # run_id filled below
+        job_parameters=params,
     )
     run_id = run.run_id
     workspace_url = w.config.host.rstrip("/")

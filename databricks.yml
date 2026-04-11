@@ -1,6 +1,11 @@
 bundle:
   name: claude-sdk-developer-agent
 
+sync:
+  include:
+    - .claude/skills/**
+    - .claude/settings.json
+
 variables:
   resource_name_suffix:
     description: "Suffix for resource names to avoid collisions"
@@ -77,9 +82,9 @@ resources:
               job_id: "{{job.parameters.job_id}}"
               secret_scope: ${var.secret_scope}
               secret_key: ${var.secret_key}
-              lakebase_endpoint: ${var.lakebase_endpoint}
-              pg_host: ${var.pg_host}
-              pg_user: ${var.pg_user}
+              lakebase_endpoint: "{{job.parameters.lakebase_endpoint}}"
+              pg_host: "{{job.parameters.pg_host}}"
+              pg_user: "{{job.parameters.pg_user}}"
               volume_path: ${var.volume_path}
               mlflow_experiment_id: ${resources.experiments.agent_experiment.id}
           environment_key: default
@@ -89,6 +94,12 @@ resources:
             client: "1"
       parameters:
         - name: job_id
+          default: ""
+        - name: pg_host
+          default: ""
+        - name: pg_user
+          default: ""
+        - name: lakebase_endpoint
           default: ""
 
 targets:

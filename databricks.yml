@@ -24,9 +24,15 @@ variables:
   lakebase_endpoint:
     description: "Lakebase endpoint name"
     default: "projects/claude-sdk-agent-db-dev-manffred-calvosanchez/branches/production/endpoints/primary"
-  volume_path:
-    description: "Volume path for agent output"
-    default: "/Volumes/workshop_andrea/yape/claude-sdk-agent"
+  uc_catalog:
+    description: "Unity Catalog catalog for agent output volume"
+    default: "workshop_andrea"
+  uc_schema:
+    description: "Unity Catalog schema for agent output volume"
+    default: "yape"
+  uc_volume:
+    description: "Unity Catalog volume name for agent output"
+    default: "claude-sdk-agent"
   github_repo:
     description: "GitHub repo for generated pipelines (owner/name)"
     default: "databricks-field-eng/claude-sdk-developer-agent"
@@ -85,7 +91,7 @@ resources:
               lakebase_endpoint: "{{job.parameters.lakebase_endpoint}}"
               pg_host: "{{job.parameters.pg_host}}"
               pg_user: "{{job.parameters.pg_user}}"
-              volume_path: ${var.volume_path}
+              volume_path: /Volumes/${var.uc_catalog}/${var.uc_schema}/${var.uc_volume}
               mlflow_experiment_id: ${resources.experiments.agent_experiment.id}
           environment_key: default
       environments:
